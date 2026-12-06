@@ -1,16 +1,18 @@
 data "aws_availability_zones" "available" {
-    state = "available"
+  state = "available"
 }
 
 data "aws_vpc" "default" {
-    default = true
+  count   = var.is_peering_required ? 1 : 0
+  default = true
 }
 
 data "aws_route_table" "default" {
-    vpc_id = data.aws_vpc.default.id
+  count  = var.is_peering_required ? 1 : 0
+  vpc_id = data.aws_vpc.default[0].id
 
-    filter {
-        name = "association.main"
-        values = ["true"]
-    }
+  filter {
+    name   = "association.main"
+    values = ["true"]
+  }
 }
